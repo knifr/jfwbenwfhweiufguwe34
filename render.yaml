@@ -1,0 +1,17 @@
+# Render Blueprint
+# Web Service нужен для Mini App; Worker — только long polling без /app
+services:
+  - type: web
+    name: music-finder-bot
+    runtime: docker
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_IDS
+        sync: false
+      - key: REQUIRED_CHANNEL
+        sync: false
+      - key: CHANNEL_ID
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false

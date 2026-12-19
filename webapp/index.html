@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speed Up Audio</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#0c0b10;
+  --card:#16141e;
+  --card2:#1e1b28;
+  --text:#f4f2fa;
+  --hint:#9a94ad;
+  --accent:#8b5cf6;
+  --accent2:#a78bfa;
+  --on-accent:#fff;
+  --bad:#ff6b7a;
+  --good:#4ade80;
+  --line:rgba(255,255,255,.06);
+  --glow:rgba(139,92,246,.35);
+}
+@media (prefers-color-scheme:light){
+  :root{
+    --bg:#f6f4fb;
+    --card:#fff;
+    --card2:#f0ecf8;
+    --text:#1a1625;
+    --hint:#6b6580;
+    --accent:#7c3aed;
+    --accent2:#6d28d9;
+    --on-accent:#fff;
+    --bad:#dc2626;
+    --good:#16a34a;
+    --line:rgba(0,0,0,.06);
+    --glow:rgba(124,58,237,.2);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--tg-theme-bg-color,var(--bg));
+  color:var(--tg-theme-text-color,var(--text));
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,12px);
+  -webkit-font-smoothing:antialiased;
+}
+main{max-width:480px;margin:0 auto;padding:20px 16px 48px}
+.hero{
+  position:relative;
+  padding:8px 4px 4px;
+  margin-bottom:6px;
+}
+.hero::before{
+  content:"";
+  position:absolute;inset:-20px -30px auto;
+  height:120px;
+  background:radial-gradient(ellipse at 30% 0%,var(--glow),transparent 60%);
+  pointer-events:none;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--accent2);
+  background:color-mix(in srgb,var(--accent) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  border-radius:999px;padding:4px 10px;margin-bottom:10px;
+}
+h1{
+  font-size:26px;line-height:1.15;margin:0 0 6px;
+  letter-spacing:-.03em;font-weight:750;
+}
+.lead{margin:0;color:var(--tg-theme-hint-color,var(--hint));font-size:14px}
+.tabs{
+  display:flex;gap:6px;overflow-x:auto;
+  margin:18px -16px 0;padding:0 16px 6px;
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{
+  flex:none;font:inherit;font-weight:600;font-size:13px;
+  border:0;border-radius:999px;padding:9px 14px;cursor:pointer;
+  background:var(--tg-theme-secondary-bg-color,var(--card));
+  color:var(--tg-theme-text-color,var(--text));
+  transition:transform .12s ease,background .15s ease;
+}
+.tabs button:active{transform:scale(.96)}
+.tabs button.on{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:var(--on-accent);
+  box-shadow:0 6px 20px var(--glow);
+}
+.panel{margin-top:14px;display:grid;gap:12px}
+.panel[hidden],[hidden]{display:none}
+.card{
+  background:var(--tg-theme-secondary-bg-color,var(--card));
+  border:1px solid var(--line);
+  border-radius:16px;padding:14px 15px;
+  display:grid;gap:12px;
+}
+.card-title{font-weight:700;font-size:15px;margin:0}
+label{display:grid;gap:6px;font-size:13px;color:var(--tg-theme-hint-color,var(--hint))}
+input[type=text],input[type=number],textarea{
+  font:inherit;width:100%;padding:12px 13px;border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--tg-theme-bg-color,var(--bg));
+  color:var(--tg-theme-text-color,var(--text));
+  outline:none;transition:border-color .15s;
+}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:96px;resize:vertical}
+input[type=file]{font:inherit;font-size:13px;max-width:100%}
+.btn{
+  appearance:none;border:0;width:100%;font:inherit;font-weight:650;
+  text-align:left;padding:13px 15px;border-radius:14px;cursor:pointer;
+  background:var(--tg-theme-bg-color,var(--card2));
+  color:var(--tg-theme-text-color,var(--text));
+  border:1px solid var(--line);
+  transition:transform .12s ease,opacity .15s;
+}
+.btn:active{transform:scale(.985)}
+.btn.main{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:var(--on-accent);text-align:center;border:0;
+  box-shadow:0 8px 24px var(--glow);
+}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.tabs button:focus-visible,.chip:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  font:inherit;font-size:13px;font-weight:600;border:0;border-radius:10px;
+  padding:7px 11px;cursor:pointer;
+  background:var(--tg-theme-bg-color,var(--card2));
+  color:var(--tg-theme-text-color,var(--text));
+  border:1px solid var(--line);
+}
+.chip.on{
+  background:var(--accent);color:var(--on-accent);border-color:transparent;
+}
+.check{
+  display:flex;align-items:center;gap:10px;
+  color:var(--tg-theme-text-color,var(--text));font-size:15px;
+}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.stack{display:grid;gap:8px}
+.status{font-size:13px;min-height:1.2em;color:var(--tg-theme-hint-color,var(--hint))}
+.status.err{color:var(--bad)}.status.ok{color:var(--good)}
+.banner{
+  background:color-mix(in srgb,var(--bad) 12%,var(--card));
+  border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);
+  border-radius:14px;padding:12px 14px;margin-top:12px;font-size:13px;
+}
+.hint{font-size:13px;color:var(--tg-theme-hint-color,var(--hint));margin:0}
+code{
+  display:block;word-break:break-all;
+  font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;
+  background:var(--tg-theme-bg-color,var(--bg));
+  border-radius:10px;padding:10px 12px;border:1px solid var(--line);
+}
+.divider{height:1px;background:var(--line);margin:2px 0}
+.stars-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stars-grid .btn{text-align:center;padding:12px 8px}
+.footer-note{
+  text-align:center;margin-top:20px;font-size:12px;
+  color:var(--tg-theme-hint-color,var(--hint));opacity:.8;
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <div class="badge">⚡ Music tools</div>
+    <h1>Speed Up Audio</h1>
+    <p class="lead">Поиск, ремиксы, теги и кружки. Готовые файлы приходят в чат с ботом.</p>
+  </div>
+  <div class="banner" id="banner" hidden></div>
+
+  <nav class="tabs" id="tabs">
+    <button class="on" data-tab="search">Поиск</button>
+    <button data-tab="fx">Эффекты</button>
+    <button data-tab="circle">Кружок</button>
+    <button data-tab="donate">Донат</button>
+    <button data-tab="post" id="tab-post" hidden>Пост</button>
+  </nav>
+
+  <section class="panel" id="p-search">
+    <div class="card">
+      <p class="card-title">Найти трек</p>
+      <label>Название или ссылка на видео
+        <input type="text" id="q" placeholder="Artist - Track или https://…" autocomplete="off">
+      </label>
+      <button class="btn main" id="go-search">Найти</button>
+      <p class="status" id="st-search"></p>
+      <div class="stack" id="results"></div>
+    </div>
+    <div class="card">
+      <p class="card-title">Узнать по записи</p>
+      <label>Голосовое, аудио или видео с песней
+        <input type="file" id="find-file" accept="audio/*,video/*">
+      </label>
+      <button class="btn main" id="go-find">Узнать песню</button>
+      <p class="status" id="st-find"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="p-fx" hidden>
+    <div class="card">
+      <p class="card-title">Эффекты и теги</p>
+      <label>Аудиофайл
+        <input type="file" id="fx-audio" accept="audio/*">
+      </label>
+      <label>Исполнитель <input type="text" id="fx-artist" placeholder="Artist"></label>
+      <label>Название <input type="text" id="fx-title" placeholder="Track"></label>
+      <label>Обложка (необязательно)
+        <input type="file" id="fx-cover" accept="image/*">
+      </label>
+      <div>
+        <p class="hint">Скорость: &lt;1 slowed · &gt;1 speed up</p>
+        <div class="chips" id="chips"></div>
+      </div>
+      <label>Своя скорость (0.25 – 3)
+        <input type="number" id="speed" min="0.25" max="3" step="0.05" value="1" inputmode="decimal">
+      </label>
+      <label class="check"><input type="checkbox" id="rev"> Reverb</label>
+      <label class="check"><input type="checkbox" id="eightd"> 8D (наушники)</label>
+      <button class="btn main" id="go-fx">Создать</button>
+      <p class="status" id="st-fx"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="p-circle" hidden>
+    <div class="card">
+      <p class="card-title">Видео → кружок</p>
+      <p class="hint">Квадрат по центру кадра, до 60 секунд. Длиннее — обрежется.</p>
+      <label>Видео
+        <input type="file" id="circle-file" accept="video/*">
+      </label>
+      <button class="btn main" id="go-circle">Сделать кружок</button>
+      <p class="status" id="st-circle"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="p-donate" hidden>
+    <div class="card">
+      <p class="card-title">⭐ Telegram Stars</p>
+      <p class="hint">Самый простой способ поддержать — прямо в Telegram.</p>
+      <p class="hint">Открой донат в чате с ботом: команда /donate или кнопка «⭐ Донат».</p>
+    </div>
+    <div class="stack">
+      <button class="btn main" data-link="__DONATIONALERTS__">DonationAlerts</button>
+      <button class="btn" data-link="__YOOMONEY__">ЮMoney</button>
+      <div class="card">
+        <strong>Крипта (TON)</strong>
+        <code>__CRYPTO__</code>
+        <button class="btn" id="copy" data-copy="__CRYPTO__">Скопировать адрес</button>
+      </div>
+      <div class="divider"></div>
+      <button class="btn" data-link="__SPEEDUP__">Канал Speed Up Audio</button>
+      <button class="btn" data-link="__TIPOKE__">Канал Tipoke Music</button>
+    </div>
+  </section>
+
+  <section class="panel" id="p-post" hidden>
+    <div class="card">
+      <p class="card-title">Пост в канал</p>
+      <label>Текст поста <textarea id="post-text" placeholder="Текст или подпись к медиа"></textarea></label>
+      <label>Кнопки (ряд на строку: Текст - https://ссылка, в ряду через |)
+        <textarea id="post-buttons" placeholder="Канал - https://t.me/speedupaudioe"></textarea>
+      </label>
+      <label>Фото, видео, аудио или файл
+        <input type="file" id="post-media">
+      </label>
+      <button class="btn main" id="go-post">Опубликовать</button>
+      <p class="status" id="st-post"></p>
+    </div>
+  </section>
+
+  <p class="footer-note">Файлы приходят в личный чат с ботом</p>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+  try { tg.setHeaderColor("secondary_bg_color"); } catch (e) {}
+  try { tg.setBackgroundColor("bg_color"); } catch (e) {}
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const MAX_MB = 40;
+
+async function api(path, init) {
+  init = init || {};
+  init.headers = Object.assign({ "X-Init-Data": tg ? tg.initData : "" }, init.headers || {});
+  try { return await (await fetch(path, init)).json(); }
+  catch (e) { return { error: "Нет связи с сервером. Попробуй ещё раз." }; }
+}
+const asJson = (o) => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(o) });
+function asForm(o) {
+  const fd = new FormData();
+  for (const k in o) if (o[k] !== null && o[k] !== undefined && o[k] !== "") fd.append(k, o[k]);
+  return { method: "POST", body: fd };
+}
+function say(id, text, kind) {
+  const el = $("#" + id);
+  el.textContent = text;
+  el.className = "status " + (kind || "");
+}
+
+async function runJob(path, init, st) {
+  say(st, "Отправляю…");
+  const r = await api(path, init);
+  if (r.error) return say(st, r.error, "err");
+  for (let i = 0; i < 120; i++) {
+    await sleep(2000);
+    const j = await api("/api/job/" + r.job);
+    if (j.status === "done") {
+      const name = [j.artist, j.title].filter(Boolean).join(" - ");
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      return say(st, "Готово" + (name ? ": " + name : "") + ". Смотри чат с ботом.", "ok");
+    }
+    if (j.error) return say(st, j.error, "err");
+    say(st, "Обрабатываю…");
+  }
+  say(st, "Слишком долго. Проверь чат с ботом.", "err");
+}
+function bind(sel, fn) {
+  const b = $(sel);
+  b.addEventListener("click", async () => { b.disabled = true; try { await fn(); } finally { b.disabled = false; } });
+}
+function pickFile(id, st) {
+  const f = $(id).files[0];
+  if (!f) { say(st, "Выбери файл", "err"); return null; }
+  if (f.size > MAX_MB * 1024 * 1024) { say(st, "Файл больше " + MAX_MB + " МБ", "err"); return null; }
+  return f;
+}
+
+document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".panel").forEach((p) => { p.hidden = p.id !== "p-" + b.dataset.tab; });
+}));
+
+bind("#go-search", async () => {
+  const q = $("#q").value.trim();
+  $("#results").innerHTML = "";
+  if (!q) return say("st-search", "Введи название или ссылку", "err");
+  if (/^https?:\/\//i.test(q)) return runJob("/api/find", asForm({ url: q }), "st-search");
+  say("st-search", "Ищу…");
+  const r = await api("/api/search", asJson({ query: q }));
+  if (r.error) return say("st-search", r.error, "err");
+  if (!r.results.length) return say("st-search", "Ничего не нашёл", "err");
+  say("st-search", "Выбери трек:");
+  r.results.forEach((it) => {
+    const b = document.createElement("button");
+    b.className = "btn";
+    const d = it.duration ? " (" + Math.floor(it.duration / 60) + ":" + String(Math.floor(it.duration % 60)).padStart(2, "0") + ")" : "";
+    b.textContent = (it.src === "soundcloud" ? "☁️ " : "▶️ ") + it.title + d;
+    b.addEventListener("click", () => runJob("/api/download", asJson({ key: it.key }), "st-search"));
+    $("#results").appendChild(b);
+  });
+});
+bind("#go-find", async () => {
+  const f = pickFile("#find-file", "st-find");
+  if (f) await runJob("/api/find", asForm({ media: f }), "st-find");
+});
+
+function markChips() {
+  const v = parseFloat($("#speed").value);
+  document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", parseFloat(c.dataset.v) === v));
+}
+[0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2].forEach((v) => {
+  const c = document.createElement("button");
+  c.type = "button"; c.className = "chip"; c.dataset.v = v; c.textContent = v + "x";
+  c.addEventListener("click", () => { $("#speed").value = v; markChips(); });
+  $("#chips").appendChild(c);
+});
+$("#speed").addEventListener("input", markChips);
+markChips();
+$("#fx-audio").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const stem = f.name.replace(/\.[^.]+$/, ""), i = stem.indexOf(" - ");
+  $("#fx-artist").value = i > 0 ? stem.slice(0, i).trim() : "";
+  $("#fx-title").value = i > 0 ? stem.slice(i + 3).trim() : stem;
+});
+bind("#go-fx", async () => {
+  const audio = pickFile("#fx-audio", "st-fx");
+  if (!audio) return;
+  const cover = $("#fx-cover").files[0] || null;
+  await runJob("/api/remix", asForm({
+    audio: audio, cover: cover, title: $("#fx-title").value.trim(), artist: $("#fx-artist").value.trim(),
+    speed: $("#speed").value, reverb: $("#rev").checked ? 1 : 0, eightd: $("#eightd").checked ? 1 : 0,
+  }), "st-fx");
+});
+
+bind("#go-circle", async () => {
+  const f = pickFile("#circle-file", "st-circle");
+  if (f) await runJob("/api/circle", asForm({ video: f }), "st-circle");
+});
+
+bind("#go-post", async () => {
+  const media = $("#post-media").files[0] || null;
+  if (media && media.size > MAX_MB * 1024 * 1024) return say("st-post", "Файл больше " + MAX_MB + " МБ", "err");
+  await runJob("/api/post", asForm({ text: $("#post-text").value.trim(), buttons: $("#post-buttons").value.trim(), media: media }), "st-post");
+});
+
+function openUrl(url) {
+  if (tg && /^https:\/\/t\.me\//.test(url)) tg.openTelegramLink(url);
+  else if (tg) tg.openLink(url);
+  else window.open(url, "_blank");
+}
+document.querySelectorAll("[data-link]").forEach((b) => b.addEventListener("click", () => openUrl(b.dataset.link)));
+const copyBtn = $("#copy");
+copyBtn.addEventListener("click", async () => {
+  const text = copyBtn.dataset.copy;
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const t = document.createElement("textarea");
+    t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove();
+  }
+  copyBtn.textContent = "Скопировано";
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+  setTimeout(() => { copyBtn.textContent = "Скопировать адрес"; }, 2000);
+});
+
+(async () => {
+  const me = await api("/api/me");
+  if (me.error) { $("#banner").hidden = false; $("#banner").textContent = me.error; return; }
+  if (me.admin) $("#tab-post").hidden = false;
+})();
+</script>
+</body>
+</html>

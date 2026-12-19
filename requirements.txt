@@ -1,0 +1,5 @@
+aiogram>=3.7,<4
+shazamio>=0.6
+yt-dlp[default]
+python-dotenv
+aiohttp
